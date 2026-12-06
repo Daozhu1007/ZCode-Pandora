@@ -106,7 +106,9 @@ find "/Applications/ZCode.app" -name zcode.cjs
 find "$HOME/.zcode/server" -name zcode.cjs
 ```
 
-`verify.sh` reports three outcomes: `OK` (Pandora 2.0.0), `VENDOR` (stock v4.0.0 engine, overlay not applied) and `OTHER` (a vendor engine built from a different base). `OTHER` is expected on a macOS build that shipped a different bundle; the engine is a single platform-neutral JS file, so the overlay still runs, but the byte-level provenance in `manifests/chain.json` only covers the Windows vendor engine.
+`verify.sh` reports three outcomes: `OK` (Pandora 2.0.0), `VENDOR` (stock v4.0.0 engine, overlay not applied) and `OTHER` (a vendor engine built from a different base than the one this chain starts from).
+
+Verified on macOS (2026-12-06): ZCode 4.0.0 (CFBundleVersion 4.0.0.10870, arm64, `/Applications/ZCode.app`) shipped a vendor engine with exactly the same bytes as the Windows base (`0de95ddd…`), so the chain applies unchanged and the provenance covers that build too. The 4.0.0 Mac bundle has no `Contents/Resources/branding.json`, so the display name stays `ZCode` unless the file is added and the main process reads it. Replacing a sealed resource invalidates the code signature; the install was re-signed ad hoc (`codesign --force --deep --sign -`), `codesign --verify` passes, `spctl` assessment does not (not notarized).
 
 On macOS the engine sits inside a signed app bundle. Replacing a sealed resource invalidates the signature; if the app then refuses to launch, re-sign it ad hoc:
 
