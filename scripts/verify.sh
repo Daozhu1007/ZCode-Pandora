@@ -33,11 +33,11 @@ else
     actual=$(sha256sum "$engine" | awk '{print $1}')
 fi
 
-pandora="7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276"
+pandora="47aca882efe422e7620e32e439058201527b81e886ae9782cbfbfb491e1fbdff"
 vendor="0de95ddd65d7712a3beeccc8ee6de53ea0ce96338eb427e52b2717ba2f3afe19"
 
 if [ "$actual" = "$pandora" ]; then
-    echo "OK  $engine matches Pandora 1.4.4 Alpha"
+    echo "OK  $engine matches Pandora 2.0.0"
     exit 0
 fi
 if [ "$actual" = "$vendor" ]; then

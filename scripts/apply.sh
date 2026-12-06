@@ -11,7 +11,7 @@
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
-expected="7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276"
+expected="47aca882efe422e7620e32e439058201527b81e886ae9782cbfbfb491e1fbdff"
 
 if [ $# -lt 1 ]; then
     echo "usage: $0 <ZCode.app | install-dir | runtime-root>" >&2
@@ -76,6 +76,6 @@ if [ "$installed" != "$expected" ]; then
     exit 5
 fi
 
-echo "Pandora 1.4.4 Alpha applied to $engine_target"
+echo "Pandora 2.0.0 applied to $engine_target"
 echo "engine sha256 = $installed"
 echo "restart ZCode to load the new engine."

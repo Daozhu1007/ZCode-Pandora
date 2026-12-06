@@ -16,6 +16,7 @@ Exit code 0 means the whole chain reproduced byte-for-byte.
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -26,6 +27,7 @@ BUILD = ROOT / "build"
 RESEARCH = Path(r"D:\Code\Jailbreak\research")
 GLM_SRC = Path(r"D:\Code\Jailbreak\ZCode-v4.0.0-v22\resources\glm")
 R8 = RESEARCH / "zcode-v4.0.0-clean" / "candidates" / "r8-layered-research" / "zcode.cjs"
+V2_BUILD = BUILD
 
 # (tag, script, expected_output_sha256)
 CHAIN = [
@@ -64,6 +66,11 @@ CHAIN = [
      "15c76c2406637f9be704f9de24a8915b45cb369ba7cf61642be29b25414080f6"),
     ("v22.4",  RESEARCH / "zcode-content-grader-2026-12-03/build_v224.py",
      "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276"),
+    # Pandora 2.0.0: the same harness with prompt 13-universal written into all
+    # four identity slots. Built by build_prompt_full.py with SKIP_INVARIANTS=1
+    # because the retry6 / reasoningGate invariants belong to the older v2 base.
+    ("pandora-2.0.0", "prompt:13-universal",
+     "47aca882efe422e7620e32e439058201527b81e886ae9782cbfbfb491e1fbdff"),
 ]
 
 RE_BASE = re.compile(r"BASE\s*=")
@@ -126,30 +133,45 @@ def main(argv):
     for tag, script, expected in CHAIN[idx:]:
         out_dir = STAGE / tag
         out_dir.mkdir(parents=True, exist_ok=True)
-        steps = script if isinstance(script, list) else [script]
-
-        first = steps[0]
-        rel = BUILD / f"step_{tag.replace('.', '_')}_{first.stem}.py"
-        rewrite(first, rel)
-
-        env = dict(os.environ, PANDORA_BASE=str(base), PANDORA_OUT_DIR=str(out_dir))
-        proc = subprocess.run([sys.executable, "-I", str(rel)], env=env,
-                              capture_output=True, text=True)
-        if proc.returncode != 0:
-            print(f"[FAIL] {tag}: builder exited {proc.returncode}")
-            print(proc.stdout[-2000:])
-            print(proc.stderr[-4000:])
-            return 2
-
         out = out_dir / "zcode.cjs"
-        for patch in steps[1:]:
-            proc = subprocess.run([sys.executable, "-I", str(patch), str(out)],
-                                  capture_output=True, text=True)
+
+        if isinstance(script, str) and script.startswith("prompt:"):
+            name = script.split(":", 1)[1]
+            builder = V2_BUILD / "build_prompt_full.py"
+            env = dict(os.environ, BASE_ENGINE=str(base), SKIP_INVARIANTS="1")
+            proc = subprocess.run(
+                [sys.executable, "-I", str(builder), name, f"replay-{tag}"],
+                env=env, capture_output=True, text=True, cwd=str(V2_BUILD))
             if proc.returncode != 0:
-                print(f"[FAIL] {tag}: patch {patch.name} exited {proc.returncode}")
+                print(f"[FAIL] {tag}: prompt builder exited {proc.returncode}")
                 print(proc.stdout[-2000:])
                 print(proc.stderr[-4000:])
                 return 2
+            shutil.copy2(V2_BUILD / f"engine-replay-{tag}" / "zcode.cjs", out)
+        else:
+            steps = script if isinstance(script, list) else [script]
+
+            first = steps[0]
+            rel = BUILD / f"step_{tag.replace('.', '_')}_{first.stem}.py"
+            rewrite(first, rel)
+
+            env = dict(os.environ, PANDORA_BASE=str(base), PANDORA_OUT_DIR=str(out_dir))
+            proc = subprocess.run([sys.executable, "-I", str(rel)], env=env,
+                                  capture_output=True, text=True)
+            if proc.returncode != 0:
+                print(f"[FAIL] {tag}: builder exited {proc.returncode}")
+                print(proc.stdout[-2000:])
+                print(proc.stderr[-4000:])
+                return 2
+
+            for patch in steps[1:]:
+                proc = subprocess.run([sys.executable, "-I", str(patch), str(out)],
+                                      capture_output=True, text=True)
+                if proc.returncode != 0:
+                    print(f"[FAIL] {tag}: patch {patch.name} exited {proc.returncode}")
+                    print(proc.stdout[-2000:])
+                    print(proc.stderr[-4000:])
+                    return 2
 
         got = sha256(out)
         ok = got == expected
@@ -181,6 +203,7 @@ def _legacy_path(tag):
         "v22.1": RESEARCH / "zcode-harness-fpfix-2026-12-02/candidate-v221/zcode.cjs",
         "v22.2": GLM_SRC / "zcode.cjs.v22.2-pre-recall",
         "v22.3": GLM_SRC / "zcode.cjs.v22.3-classifier-recall",
+        "v22.4": STAGE / "v22.4" / "zcode.cjs",
     }
     return mapping[tag]
 

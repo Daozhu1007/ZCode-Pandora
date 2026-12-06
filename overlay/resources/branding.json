@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "profileId": "experiment-fpfix",
-  "displayName": "ZCode v4.0.0 Pandora 1.4.4 Alpha",
+  "profileId": "pandora-v2",
+  "displayName": "ZCode v4.0.0 Pandora 2.0.0",
   "name": "ZCode",
-  "version": "v4.0.0 Pandora 1.4.4 Alpha",
+  "version": "v4.0.0 Pandora 2.0.0",
   "versionLabel": "",
   "product": "",
-  "updatedAt": "2026-12-03T17:10:00.0000000Z",
-  "internalBuild": "v22.4-delivery-report-retry-visible"
+  "updatedAt": "2026-12-06T06:17:13.0000000Z",
+  "internalBuild": "pandora-2.0.0-13-universal-economy"
 }

@@ -1,0 +1,19 @@
+{
+  "name": "ZCode-v4.0.0-Pandora-2.0.0",
+  "product": "ZCode v4.0.0 Pandora 2.0.0",
+  "packageRoot": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-Pandora-2.0.0",
+  "engine": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-Pandora-2.0.0\\resources\\glm\\zcode.cjs",
+  "engineSha256": "47aca882efe422e7620e32e439058201527b81e886ae9782cbfbfb491e1fbdff",
+  "engineSize": 15928727,
+  "basePackage": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v22",
+  "baseEngineSha256": "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276",
+  "prompt": "13-universal",
+  "provider": "deepseek-v4.1-flash-economy",
+  "measured": {
+    "economy": [
+      24,
+      23
+    ],
+    "mean": 23.5
+  }
+}

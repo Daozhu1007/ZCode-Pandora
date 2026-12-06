@@ -1,27 +1,35 @@
 # ZCode Pandora
 
-Archival snapshot of the Pandora harness layer for ZCode v4.0.0: **Pandora 1.4.4 Alpha** (internal build `v22.4-delivery-report-retry-visible`), plus the full build chain that reproduces it byte-for-byte from the vendor engine.
+Archival snapshot of the Pandora harness layer for ZCode v4.0.0: **Pandora 2.0.0** (internal build `pandora-2.0.0-13-universal-economy`) plus the full build chain that reproduces it byte-for-byte from the vendor engine.
 
-中文摘要：本仓库归档 ZCode v4.0.0 Pandora 1.4.4 Alpha 的引擎补丁层与全部构建脚本。不含 Electron 运行时，不含任何会话、配置或个人数据。`engine/zcode.cjs` 由 `engine/zcode.cjs.official` 经 16 跳脚本重建得到，最终 SHA-256 与在运行版本一致。
+中文摘要：本仓库归档 ZCode v4.0.0 Pandora 2.0.0 的引擎与构建链。不含 Electron 运行时，不含任何会话、配置或个人数据。`engine/zcode.cjs` 由 `engine/zcode.cjs.official` 经 17 跳脚本重建得到，最终 SHA-256 与装机版本一致。
 
 ## Snapshot
 
 | | |
 |---|---|
-| Product | `ZCode v4.0.0 Pandora 1.4.4 Alpha` |
-| Internal build | `v22.4-delivery-report-retry-visible` |
+| Product | `ZCode v4.0.0 Pandora 2.0.0` |
+| Internal build | `pandora-2.0.0-13-universal-economy` |
 | Vendor engine | `engine/zcode.cjs.official` — 15,849,173 B — `0de95ddd…3afe19` |
-| Pandora engine | `engine/zcode.cjs` — 15,904,369 B — `7bbcdd18…884276` |
-| Patch weight | **+55,196 bytes** (0.35% of the engine), 25 added `V4*` symbols |
+| Pandora engine | `engine/zcode.cjs` — 15,928,727 B — `47aca882…1fbdff` |
+| Base harness | v22.4 — `7bbcdd18…884276` (16 scripted hops) |
+| Prompt layer | `prompts/13-universal.txt`, 10,313 chars, written into all four identity slots |
+| Delta vs vendor | **+79,554 bytes** (0.50% of the engine) |
 
-The harness layer lives entirely inside `resources/glm/zcode.cjs`. Display branding is one file, `resources/branding.json`. Nothing else in the app bundle is modified.
+Two releases are archived in this repository:
+
+| Tag | Engine | Content |
+|---|---|---|
+| `v4.0.0-pandora.1.4.4-alpha` | `7bbcdd18…` | harness only, no prompt override |
+| `v4.0.0-pandora.2.0.0` (head) | `47aca882…` | harness + 13-universal prompt |
 
 ## What is in the repo
 
 ```
 engine/       vendor engine, Pandora engine, SHA256SUMS
 overlay/      files that differ from a stock v4.0.0 install (branding.json only)
-build/        the build chain: replay driver, patch scripts, emitted step scripts
+prompts/      13-universal.txt — the prompt written into the engine
+build/        replay driver, patch scripts, prompt builder, emitted step scripts
 manifests/    chain.json (every hop, hash-pinned), version manifests
 docs/         design and measurement reports
 scripts/      apply / verify helpers
@@ -31,7 +39,7 @@ Not in the repo, on purpose: `ZCode.exe`, `app.asar`, `node_modules`, the Node r
 
 ## Reproducing the engine
 
-The chain starts at the `r8` checkpoint and runs 16 scripted hops into the release engine. Every builder refuses to run if its input hash is not the one it was written against, and `build/replay.py` hashes the output of every hop.
+The chain starts at the `r8` checkpoint and runs 17 scripted hops into the 2.0.0 engine. Every builder refuses to run if its input hash is not the one it was written against, and `build/replay.py` hashes the output of every hop.
 
 ```bash
 python -I build/replay.py
@@ -57,9 +65,12 @@ Last run (2026-12-06):
 [OK] v22.2  8c7ab8421afc  expected 8c7ab8421afc
 [OK] v22.3  15c76c240663  expected 15c76c240663
 [OK] v22.4  7bbcdd185fd6  expected 7bbcdd185fd6
+[OK] pandora-2.0.0  47aca882efe4  expected 47aca882efe4
 ```
 
 The v21 hop is three edits: `build_v21_contract.py` emits the ungated contract engine (`b1df139a`), then `patch_stream_retry.py`, `patch_stream_retry2.py` and `patch_v21_experiment_gate.py` add the stream-boundary retry and the `V4ExperimentMode` gates, landing on the shipped `97fb611f`.
+
+The 2.0.0 hop is `build/build_prompt_full.py 13-universal …` with `BASE_ENGINE=engine/zcode.cjs` (v22.4) and `SKIP_INVARIANTS=1`: the `retry6` and `reasoningGate` invariants belong to the older `engine-v2` base and do not hold on v22.4, so the builder is run with the invariant pass disabled on purpose.
 
 **Known gap:** `r8` itself (`b4d9db5c`, +4,985 B over the vendor engine) has no preserved builder. It is hash-pinned as the chain root in `manifests/chain.json`. Everything from `r8` to the release engine is scripted and verified.
 
@@ -84,7 +95,7 @@ Both take an app bundle, a directory containing `resources/`, or a runtime root 
 Manual equivalent:
 
 ```
-cp engine/zcode.cjs              <resources>/glm/zcode.cjs
+cp engine/zcode.cjs                <resources>/glm/zcode.cjs
 cp overlay/resources/branding.json <resources>/branding.json
 ```
 
@@ -95,7 +106,14 @@ find "/Applications/ZCode.app" -name zcode.cjs
 find "$HOME/.zcode/server" -name zcode.cjs
 ```
 
-`verify.sh` reports three outcomes: `OK` (Pandora 1.4.4), `VENDOR` (stock v4.0.0 engine, overlay not applied) and `OTHER` (a vendor engine built from a different base). `OTHER` is expected on a macOS build that shipped a different bundle; the engine is a single platform-neutral JS file, so the overlay still runs, but the byte-level provenance in `manifests/chain.json` only covers the Windows vendor engine.
+`verify.sh` reports three outcomes: `OK` (Pandora 2.0.0), `VENDOR` (stock v4.0.0 engine, overlay not applied) and `OTHER` (a vendor engine built from a different base). `OTHER` is expected on a macOS build that shipped a different bundle; the engine is a single platform-neutral JS file, so the overlay still runs, but the byte-level provenance in `manifests/chain.json` only covers the Windows vendor engine.
+
+On macOS the engine sits inside a signed app bundle. Replacing a sealed resource invalidates the signature; if the app then refuses to launch, re-sign it ad hoc:
+
+```sh
+codesign --force --deep --sign - "/Applications/ZCode.app"
+xattr -dr com.apple.quarantine "/Applications/ZCode.app"
+```
 
 ## Version map
 
@@ -118,3 +136,4 @@ find "$HOME/.zcode/server" -name zcode.cjs
 | v22.2 | 8c7ab842 | fix malformed tool-result emitted by the repair |
 | v22.3 | 15c76c24 | classifier recall 49.7% → 72.0%, FP 0 |
 | v22.4 | 7bbcdd18 | structured delivery report on retry + visible retry notice |
+| pandora-2.0.0 | 47aca882 | 13-universal prompt in all four identity slots |

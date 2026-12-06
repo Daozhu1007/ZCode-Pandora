@@ -11,11 +11,11 @@ if (-not (Test-Path $target)) {
     throw "missing installed engine: $target"
 }
 
-$expected = "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276"
+$expected = "47aca882efe422e7620e32e439058201527b81e886ae9782cbfbfb491e1fbdff"
 $actual = (Get-FileHash $target -Algorithm SHA256).Hash.ToLower()
 
 if ($actual -eq $expected) {
-    Write-Host "OK  engine matches Pandora 1.4.4 Alpha ($actual)"
+    Write-Host "OK  engine matches Pandora 2.0.0 ($actual)"
     exit 0
 }
 

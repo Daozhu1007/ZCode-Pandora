@@ -35,19 +35,26 @@ def main():
         if got != expected:
             raise SystemExit(f"{tag}: replay output {got} != {expected}")
         scripts = script if isinstance(script, list) else [script]
+        first = scripts[0]
+        if isinstance(first, str):
+            script_name = f"pandora-v2/build/build_prompt_full.py ({first.split(':', 1)[1]})"
+            patch_names = []
+        else:
+            script_name = str(first.relative_to(Path(r"D:\Code\Jailbreak\research"))
+                              if str(first).startswith(r"D:\Code\Jailbreak\research")
+                              else first.name)
+            patch_names = [p.name for p in scripts[1:]]
         rows.append({
             "tag": tag,
             "sha256": got,
             "size": out.stat().st_size,
-            "script": str(scripts[0].relative_to(Path(r"D:\Code\Jailbreak\research"))
-                          if str(scripts[0]).startswith(r"D:\Code\Jailbreak\research")
-                          else scripts[0].name),
-            "patches": [p.name for p in scripts[1:]],
+            "script": script_name,
+            "patches": patch_names,
         })
 
     chain = {
-        "product": "ZCode v4.0.0 Pandora 1.4.4 Alpha",
-        "internalBuild": "v22.4-delivery-report-retry-visible",
+        "product": "ZCode v4.0.0 Pandora 2.0.0",
+        "internalBuild": "pandora-2.0.0-13-universal-economy",
         "root": "r8",
         "vendorEngine": {
             "path": "engine/zcode.cjs.official",

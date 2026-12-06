@@ -1,6 +1,6 @@
 {
-  "product": "ZCode v4.0.0 Pandora 1.4.4 Alpha",
-  "internalBuild": "v22.4-delivery-report-retry-visible",
+  "product": "ZCode v4.0.0 Pandora 2.0.0",
+  "internalBuild": "pandora-2.0.0-13-universal-economy",
   "root": "r8",
   "vendorEngine": {
     "path": "engine/zcode.cjs.official",
@@ -9,8 +9,8 @@
   },
   "final": {
     "path": "engine/zcode.cjs",
-    "sha256": "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276",
-    "size": 15904369
+    "sha256": "47aca882efe422e7620e32e439058201527b81e886ae9782cbfbfb491e1fbdff",
+    "size": 15928727
   },
   "hops": [
     {
@@ -134,6 +134,13 @@
       "sha256": "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276",
       "size": 15904369,
       "script": "zcode-content-grader-2026-12-03\\build_v224.py",
+      "patches": []
+    },
+    {
+      "tag": "pandora-2.0.0",
+      "sha256": "47aca882efe422e7620e32e439058201527b81e886ae9782cbfbfb491e1fbdff",
+      "size": 15928727,
+      "script": "pandora-v2/build/build_prompt_full.py (13-universal)",
       "patches": []
     }
   ]
