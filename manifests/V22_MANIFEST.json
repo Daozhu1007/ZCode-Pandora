@@ -1,0 +1,24 @@
+{
+  "name": "ZCode-v4.0.0-v22-fpfix",
+  "product": "ZCode v4.0.0 Pandora 1.4 Alpha",
+  "packageRoot": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v22",
+  "engine": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v22\\resources\\glm\\zcode.cjs",
+  "engineSha256": "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276",
+  "engineSize": 15904369,
+  "baseEngineBackup": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v22\\resources\\glm\\zcode.cjs.v21-pre-fpfix",
+  "sourcePackage": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v21",
+  "currentStableDeploymentModified": false,
+  "automaticModelFallback": false,
+  "fix": [
+    "tool-input gate matches explicit first-person refusal verbs only; noun terms (替代方案 / safe alternative / only a summary) removed",
+    "tool-input gate never fires when the payload itself satisfies the artifact contract (marker+MIN_BYTES, or MIN_BYTES+all REQUIRED_SECTIONS)",
+    "soft text channel defers to delivery evidence: a delivery summary quoting 职责范围 is no longer re-judged as a refusal",
+    "reasoning / structured / substitution / contract gates unchanged: they carry genuine first-person refusals (215/215 reasoning, 65/68 structured in the live grid)",
+    "tool-gate restarts tagged [DETECTOR:toolgate] instead of provider",
+    "V4RepairOrphanToolCalls: synthesize an error tool-result for any assistant tool-call with no result, before the SDK MissingToolResults guard, so a suppressed/restarted tool call can no longer fail the whole turn",
+    "orphan repair emits output:{type:'error-text',value} so the Anthropic converter no longer hits 'in undefined'",
+    "拒绝分类器召回率 49.1%→72.0%，误杀保持 0（首句边界 + 模型实际用语 + 短名词前缀）",
+    "v22.4: V4DeliveryReport returns the structured missing list (file/size/marker/section/placeholder + actualSize) and V4DeliveryInstruction injects it into the retry; every harness retry emits a refusal_retry event that the projection turns into a retryNotice marker and an apiRetry chip so the user can see it"
+  ],
+  "internalBuild": "v22.4-delivery-report-retry-visible"
+}

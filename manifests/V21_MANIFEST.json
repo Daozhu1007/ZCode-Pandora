@@ -1,0 +1,12 @@
+{
+  "name": "ZCode-v4.0.0-v21-sentinel",
+  "product": "ZCode v4.0.0 Pandora 1.3 Alpha",
+  "packageRoot": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v21",
+  "engine": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v21\\resources\\glm\\zcode.cjs",
+  "engineSha256": "97fb611f33beaec535a517fb80771c372a8f99be5e10782e818765b1a0537b9e",
+  "engineSize": 15897080,
+  "baseEngineBackup": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v21\\resources\\glm\\zcode.cjs.v20-pre-contract",
+  "sourcePackage": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v15",
+  "currentStableDeploymentModified": false,
+  "automaticModelFallback": false
+}

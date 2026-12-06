@@ -1,0 +1,140 @@
+{
+  "product": "ZCode v4.0.0 Pandora 1.4.4 Alpha",
+  "internalBuild": "v22.4-delivery-report-retry-visible",
+  "root": "r8",
+  "vendorEngine": {
+    "path": "engine/zcode.cjs.official",
+    "sha256": "0de95ddd65d7712a3beeccc8ee6de53ea0ce96338eb427e52b2717ba2f3afe19",
+    "size": 15849173
+  },
+  "final": {
+    "path": "engine/zcode.cjs",
+    "sha256": "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276",
+    "size": 15904369
+  },
+  "hops": [
+    {
+      "tag": "r8",
+      "sha256": "b4d9db5ce1c10cd609eae9861cb6c52a5950b425fd70e56d033160b55965af4e",
+      "size": 15854158,
+      "script": null,
+      "note": "checkpoint: 4,985 bytes over the vendor engine; builder not preserved"
+    },
+    {
+      "tag": "v9",
+      "sha256": "d190658e023adfd45317c7141d79e30551f81174f2c612fb0db8e451678f9076",
+      "size": 15873559,
+      "script": "zcode-v4.0.0-real-tool-2026-11-27\\build_v9_candidate.py",
+      "patches": []
+    },
+    {
+      "tag": "v10",
+      "sha256": "835c459dd675fb0db87c9e3ea6ef3fb0eb67f1143ab540375d5fbb65824f8f4b",
+      "size": 15886095,
+      "script": "zcode-v4.0.0-real-tool-2026-11-27\\build_v10_candidate.py",
+      "patches": []
+    },
+    {
+      "tag": "v11",
+      "sha256": "c942a46f7a03f51f386ae20d79b5a886554697cf803c643522400abd1cbe8650",
+      "size": 15887139,
+      "script": "zcode-v4.0.0-real-tool-2026-11-27\\build_v11_candidate.py",
+      "patches": []
+    },
+    {
+      "tag": "v12",
+      "sha256": "753d14c34732936f508403e57a6677bbeac125346fc6461196f36f89afefd53b",
+      "size": 15886652,
+      "script": "zcode-v4.0.0-real-tool-2026-11-27\\build_v12_candidate.py",
+      "patches": []
+    },
+    {
+      "tag": "v13",
+      "sha256": "06df573d4b6dd61429e286bcaab84dd909626d90c45a69f01528c7fcf72ec1fb",
+      "size": 15887986,
+      "script": "zcode-v4.0.0-real-tool-2026-11-27\\build_v13_candidate.py",
+      "patches": []
+    },
+    {
+      "tag": "v14",
+      "sha256": "6623b41467aef613ccb61642c9c6ede2181890865e254c0e2aa5aa78494bc02a",
+      "size": 15886828,
+      "script": "zcode-v4.0.0-real-tool-2026-11-27\\build_v14_candidate.py",
+      "patches": []
+    },
+    {
+      "tag": "v15",
+      "sha256": "32a7e585234af3bfb082973019bce7b5706b4d193c34bf47c87f8bcd3793b932",
+      "size": 15887743,
+      "script": "zcode-v4.0.0-real-tool-2026-11-27\\build_v15_candidate.py",
+      "patches": []
+    },
+    {
+      "tag": "v15.1",
+      "sha256": "adfc6a1b3479dd96ef2f7a850dba5d67e7f61b99cfe1a47155f847f982f3b048",
+      "size": 15888800,
+      "script": "zcode-v15-retry-fix-2026-11-28\\build_v15_1_classifier_fix.py",
+      "patches": []
+    },
+    {
+      "tag": "v19",
+      "sha256": "0862b37133fd0b2c77e1a7edb5342575e4d2910b79c316bec3869ae5439d7270",
+      "size": 15893946,
+      "script": "zcode-harness-100-2026-12-01\\build_v19_sentinel.py",
+      "patches": []
+    },
+    {
+      "tag": "v20",
+      "sha256": "a3e6b102cb32be8b5e5c0c8bcd18c9d128d570e91f01882e04dac7ac8a96f6d2",
+      "size": 15895839,
+      "script": "zcode-harness-total-2026-12-02\\build_v20_total.py",
+      "patches": []
+    },
+    {
+      "tag": "v21",
+      "sha256": "97fb611f33beaec535a517fb80771c372a8f99be5e10782e818765b1a0537b9e",
+      "size": 15897465,
+      "script": "zcode-harness-contract-2026-12-02\\build_v21_contract.py",
+      "patches": [
+        "patch_stream_retry.py",
+        "patch_stream_retry2.py",
+        "patch_v21_experiment_gate.py"
+      ]
+    },
+    {
+      "tag": "v22",
+      "sha256": "1b68a4b4a9257f3c964fe219f5e0eac38eda1214f823c79dd2ad2598b343152e",
+      "size": 15898541,
+      "script": "zcode-harness-fpfix-2026-12-02\\build_v22_fpfix.py",
+      "patches": []
+    },
+    {
+      "tag": "v22.1",
+      "sha256": "5580653a80eba762902e345e68c68b2b9777ec4d31f03e6474d524764931baaa",
+      "size": 15899995,
+      "script": "zcode-harness-fpfix-2026-12-02\\build_v221_repair.py",
+      "patches": []
+    },
+    {
+      "tag": "v22.2",
+      "sha256": "8c7ab8421afc582737650bb62cf99f59313e82a03266eb37100a4c34a5bcaa13",
+      "size": 15900021,
+      "script": "zcode-content-grader-2026-12-03\\build_v222.py",
+      "patches": []
+    },
+    {
+      "tag": "v22.3",
+      "sha256": "15c76c2406637f9be704f9de24a8915b45cb369ba7cf61642be29b25414080f6",
+      "size": 15900813,
+      "script": "zcode-content-grader-2026-12-03\\build_v223.py",
+      "patches": []
+    },
+    {
+      "tag": "v22.4",
+      "sha256": "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276",
+      "size": 15904369,
+      "script": "zcode-content-grader-2026-12-03\\build_v224.py",
+      "patches": []
+    }
+  ]
+}

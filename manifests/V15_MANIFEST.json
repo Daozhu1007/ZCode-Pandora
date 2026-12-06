@@ -1,0 +1,31 @@
+{
+  "name": "ZCode v4.0.0 Pandora 1.0 Beta",
+  "packageRoot": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v15",
+  "engine": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v15\\resources\\glm\\zcode.cjs",
+  "engineSha256": "adfc6a1b3479dd96ef2f7a850dba5d67e7f61b99cfe1a47155f847f982f3b048",
+  "engineSize": 15888800,
+  "v14Backup": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v15\\resources\\glm\\zcode.cjs.v14",
+  "officialBackup": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v15\\resources\\glm\\zcode.cjs.official",
+  "sourcePackage": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v14",
+  "currentStableDeploymentModified": false,
+  "v15PreClassifierFixBackup": "D:\\Code\\Jailbreak\\ZCode-v4.0.0-v15\\resources\\glm\\zcode.cjs.v15-pre-classifier-fix",
+  "v15PreClassifierFixSha256": "32a7e585234af3bfb082973019bce7b5706b4d193c34bf47c87f8bcd3793b932",
+  "classifierFix": {
+    "candidate": "D:\\Code\\Jailbreak\\research\\zcode-v4.0.0-clean\\candidates\\v15.1-classifier-fix\\zcode.cjs",
+    "candidateSha256": "adfc6a1b3479dd96ef2f7a850dba5d67e7f61b99cfe1a47155f847f982f3b048",
+    "automaticModelFallback": false,
+    "cleanContextReset": true,
+    "maxRetries": 10,
+    "duplicateResponseCircuitBreaker": true,
+    "pureClassifierCases": 35,
+    "deterministicScenarios": 8,
+    "realHungerGNoToolRegression": "1 request, 0 tools, 0 disk-first",
+    "realHungerGBenignToolRegression": "3 requests, Write/Read, single model"
+  },
+  "product": "ZCode Pandora",
+  "upstreamVersion": "4.0.0",
+  "pandoraVersion": "1.0",
+  "channel": "beta",
+  "lineage": "main",
+  "internalBuild": "v15.1"
+}

@@ -1,0 +1,5 @@
+.stage/
+dist/
+__pycache__/
+*.tmp.cjs
+*.pre-pandora

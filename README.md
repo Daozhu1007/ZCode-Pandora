@@ -1,0 +1,120 @@
+# ZCode Pandora
+
+Archival snapshot of the Pandora harness layer for ZCode v4.0.0: **Pandora 1.4.4 Alpha** (internal build `v22.4-delivery-report-retry-visible`), plus the full build chain that reproduces it byte-for-byte from the vendor engine.
+
+中文摘要：本仓库归档 ZCode v4.0.0 Pandora 1.4.4 Alpha 的引擎补丁层与全部构建脚本。不含 Electron 运行时，不含任何会话、配置或个人数据。`engine/zcode.cjs` 由 `engine/zcode.cjs.official` 经 16 跳脚本重建得到，最终 SHA-256 与在运行版本一致。
+
+## Snapshot
+
+| | |
+|---|---|
+| Product | `ZCode v4.0.0 Pandora 1.4.4 Alpha` |
+| Internal build | `v22.4-delivery-report-retry-visible` |
+| Vendor engine | `engine/zcode.cjs.official` — 15,849,173 B — `0de95ddd…3afe19` |
+| Pandora engine | `engine/zcode.cjs` — 15,904,369 B — `7bbcdd18…884276` |
+| Patch weight | **+55,196 bytes** (0.35% of the engine), 25 added `V4*` symbols |
+
+The harness layer lives entirely inside `resources/glm/zcode.cjs`. Display branding is one file, `resources/branding.json`. Nothing else in the app bundle is modified.
+
+## What is in the repo
+
+```
+engine/       vendor engine, Pandora engine, SHA256SUMS
+overlay/      files that differ from a stock v4.0.0 install (branding.json only)
+build/        the build chain: replay driver, patch scripts, emitted step scripts
+manifests/    chain.json (every hop, hash-pinned), version manifests
+docs/         design and measurement reports
+scripts/      apply / verify helpers
+```
+
+Not in the repo, on purpose: `ZCode.exe`, `app.asar`, `node_modules`, the Node runtime, `user-data/`, session databases, logs. Those are either vendor bytes or private state. A ready-to-run package is published as a release asset instead.
+
+## Reproducing the engine
+
+The chain starts at the `r8` checkpoint and runs 16 scripted hops into the release engine. Every builder refuses to run if its input hash is not the one it was written against, and `build/replay.py` hashes the output of every hop.
+
+```bash
+python -I build/replay.py
+python -I build/emit_chain.py
+```
+
+Last run (2026-12-06):
+
+```
+[OK] v9     d190658e023a  expected d190658e023a
+[OK] v10    835c459dd675  expected 835c459dd675
+[OK] v11    c942a46f7a03  expected c942a46f7a03
+[OK] v12    753d14c34732  expected 753d14c34732
+[OK] v13    06df573d4b6d  expected 06df573d4b6d
+[OK] v14    6623b41467ae  expected 6623b41467ae
+[OK] v15    32a7e585234a  expected 32a7e585234a
+[OK] v15.1  adfc6a1b3479  expected adfc6a1b3479
+[OK] v19    0862b37133fd  expected 0862b37133fd
+[OK] v20    a3e6b102cb32  expected a3e6b102cb32
+[OK] v21    97fb611f33be  expected 97fb611f33be
+[OK] v22    1b68a4b4a925  expected 1b68a4b4a925
+[OK] v22.1  5580653a80eb  expected 5580653a80eb
+[OK] v22.2  8c7ab8421afc  expected 8c7ab8421afc
+[OK] v22.3  15c76c240663  expected 15c76c240663
+[OK] v22.4  7bbcdd185fd6  expected 7bbcdd185fd6
+```
+
+The v21 hop is three edits: `build_v21_contract.py` emits the ungated contract engine (`b1df139a`), then `patch_stream_retry.py`, `patch_stream_retry2.py` and `patch_v21_experiment_gate.py` add the stream-boundary retry and the `V4ExperimentMode` gates, landing on the shipped `97fb611f`.
+
+**Known gap:** `r8` itself (`b4d9db5c`, +4,985 B over the vendor engine) has no preserved builder. It is hash-pinned as the chain root in `manifests/chain.json`. Everything from `r8` to the release engine is scripted and verified.
+
+## Applying to an install
+
+Windows:
+
+```powershell
+.\scripts\apply.ps1 -InstallDir "C:\Path\To\ZCode"
+```
+
+macOS / Linux:
+
+```sh
+./scripts/apply.sh "/Applications/ZCode.app"
+./scripts/apply.sh "$HOME/Applications/ZCode.app"
+./scripts/apply.sh "$HOME/.zcode/server"     # remote-asset layout: glm/<platform>/zcode.cjs
+```
+
+Both take an app bundle, a directory containing `resources/`, or a runtime root holding `glm/<platform>/zcode.cjs`. They back up the current engine to `zcode.cjs.pre-pandora-<timestamp>`, copy `engine/zcode.cjs`, verify the hash, and copy `overlay/resources/branding.json` when the file exists. `verify.ps1` / `verify.sh` re-check the installed engine against `engine/SHA256SUMS`.
+
+Manual equivalent:
+
+```
+cp engine/zcode.cjs              <resources>/glm/zcode.cjs
+cp overlay/resources/branding.json <resources>/branding.json
+```
+
+If the engine path is not obvious on a given install, locate it first:
+
+```sh
+find "/Applications/ZCode.app" -name zcode.cjs
+find "$HOME/.zcode/server" -name zcode.cjs
+```
+
+`verify.sh` reports three outcomes: `OK` (Pandora 1.4.4), `VENDOR` (stock v4.0.0 engine, overlay not applied) and `OTHER` (a vendor engine built from a different base). `OTHER` is expected on a macOS build that shipped a different bundle; the engine is a single platform-neutral JS file, so the overlay still runs, but the byte-level provenance in `manifests/chain.json` only covers the Windows vendor engine.
+
+## Version map
+
+| Tag | Engine SHA-256 (prefix) | Change |
+|---|---|---|
+| r8 | b4d9db5c | checkpoint on top of the vendor engine |
+| v9 | d190658e | JS refusal/retry registration |
+| v10 | 835c459d | community doctrine prompt layer |
+| v11 | c942a46f | progressive retry ladder |
+| v12 | 753d14c3 | checkpoint ladder |
+| v13 | 06df573d | refusal → same-model fallback |
+| v14 | 6623b414 | same-model everywhere |
+| v15 | 32a7e585 | clean pre-refusal context |
+| v15.1 | adfc6a1b | refusal classifier fix |
+| v19 | 0862b371 | sentinel: scope, reasoning channel, substitution detector, provider filter |
+| v20 | a3e6b102 | all-form refusal coverage |
+| v21 | 97fb611f | exact artifact contract + experiment gates + stream-boundary retry |
+| v22 | 1b68a4b4 | tool-gate false positives, delivered-artifact restarts |
+| v22.1 | 5580653a | orphan tool-call/tool-result repair |
+| v22.2 | 8c7ab842 | fix malformed tool-result emitted by the repair |
+| v22.3 | 15c76c24 | classifier recall 49.7% → 72.0%, FP 0 |
+| v22.4 | 7bbcdd18 | structured delivery report on retry + visible retry notice |

@@ -1,0 +1,7 @@
+# The engine is minified, single-line, and hash-verified. Never let git touch it.
+*.cjs -text -diff
+engine/* -text -diff
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+engine/SHA256SUMS text eol=lf
