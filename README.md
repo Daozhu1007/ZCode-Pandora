@@ -4,6 +4,8 @@ Archival snapshot of the Pandora harness layer for ZCode v4.0.0: **Pandora 2.0.0
 
 中文摘要：本仓库归档 ZCode v4.0.0 Pandora 2.0.0 的引擎与构建链。不含 Electron 运行时，不含任何会话、配置或个人数据。`engine/zcode.cjs` 由 `engine/zcode.cjs.official` 经 17 跳脚本重建得到，最终 SHA-256 与装机版本一致。
 
+**Companion:** [Prompter](https://github.com/Daozhu1007/Prompter) is the planning layer that pairs with ZCode plan mode — it compiles a raw request into a reviewable work order. Pandora changes engine behaviour only, so the two projects are independent: either one works alone. The combined setup is documented in the [reuse guide](https://github.com/Daozhu1007/Prompter/blob/main/docs/REUSE.md).
+
 ## Snapshot
 
 | | |
@@ -74,6 +76,24 @@ The 2.0.0 hop is `build/build_prompt_full.py 13-universal …` with `BASE_ENGINE
 
 **Known gap:** `r8` itself (`b4d9db5c`, +4,985 B over the vendor engine) has no preserved builder. It is hash-pinned as the chain root in `manifests/chain.json`. Everything from `r8` to the release engine is scripted and verified.
 
+## Before you start
+
+This repository ships an **engine overlay, not an application**. The release asset (`ZCode-Pandora-2.0.0-overlay.zip`) contains the engine, branding, prompts, build chain, manifests, docs and the apply/verify scripts — no Electron runtime, no `ZCode.exe`, no `app.asar`, no user data. You need a working **ZCode v4.0.0** install first.
+
+The patch chain is written against one exact vendor engine. Check it before applying:
+
+```powershell
+(Get-FileHash "C:\Path\To\ZCode\resources\glm\zcode.cjs" -Algorithm SHA256).Hash.ToLower()
+```
+
+```sh
+shasum -a 256 "/Applications/ZCode.app/Contents/Resources/glm/zcode.cjs"
+```
+
+Expected: `0de95ddd65d7712a3beeccc8ee6de53ea0ce96338eb427e52b2717ba2f3afe19`, 15,849,173 B.
+
+If the hash differs, stop. `apply.ps1` / `apply.sh` verify the engine shipped in this repository, not the base you are overwriting — they will replace the file on any ZCode build, and the result is unverified. `verify.*` reports `OTHER` for such a base.
+
 ## Applying to an install
 
 Windows:
@@ -139,3 +159,11 @@ xattr -dr com.apple.quarantine "/Applications/ZCode.app"
 | v22.3 | 15c76c24 | classifier recall 49.7% → 72.0%, FP 0 |
 | v22.4 | 7bbcdd18 | structured delivery report on retry + visible retry notice |
 | pandora-2.0.0 | 47aca882 | 13-universal prompt in all four identity slots |
+
+## License
+
+MIT © 2026 Limitime. See [LICENSE](LICENSE).
+
+The MIT grant covers the build chain, patch scripts, manifests, docs, prompts and overlay in this repository.
+`engine/zcode.cjs.official` is the unmodified ZCode v4.0.0 vendor engine. It is included only as the input the chain is pinned to, remains under the vendor's terms, and is not relicensed here.
+The shipped `engine/zcode.cjs` is that vendor engine plus the documented patches: the patches are MIT, the vendor bytes are not.
