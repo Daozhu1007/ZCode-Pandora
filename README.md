@@ -9,6 +9,7 @@ One engine file. No UI, no settings, no fork.
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Engine](https://img.shields.io/badge/engine-47aca882-informational.svg)](manifests/chain.json)
 [![ZCode](https://img.shields.io/badge/zcode-4.0.0-000000.svg)](#compatibility)
+[![ci](https://github.com/Daozhu1007/ZCode-Pandora/actions/workflows/ci.yml/badge.svg)](https://github.com/Daozhu1007/ZCode-Pandora/actions/workflows/ci.yml)
 
 </div>
 
