@@ -1,12 +1,22 @@
+<div align="center">
+
 # ZCode Pandora
 
-An engine patch for **ZCode v4.0.0** (Pandora 2.0.0). It replaces one file in an existing install and changes how the engine retries and judges a turn. It is not an app: no window, no menu, no settings.
+**ZCode v4.0.0, without the restart loop.**
+
+One engine file. No UI, no settings, no fork.
+
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Engine](https://img.shields.io/badge/engine-47aca882-informational.svg)](manifests/chain.json)
+[![ZCode](https://img.shields.io/badge/zcode-4.0.0-000000.svg)](#compatibility)
+
+</div>
 
 中文摘要：ZCode v4.0.0 的引擎补丁（Pandora 2.0.0）。只替换已安装 ZCode 里的一个文件，不提供应用、界面或设置。
 
-## What it changes
+## Why
 
-Some completed answers were being read as refusals: the turn restarted and the work was discarded. Pandora changes where that decision is made.
+Some completed answers were being read as refusals: the turn restarted and the work was discarded. Pandora changes where that decision is made — it replaces the engine's refusal/retry path and writes a fixed doctrine prompt into the identity slots.
 
 - A finished artifact is no longer re-judged as a refusal and restarted.
 - Retries follow an exact artifact contract — required sections, minimum bytes, markers — instead of keyword matching.
@@ -14,13 +24,9 @@ Some completed answers were being read as refusals: the turn restarted and the w
 
 The shipped engine is the v22.4 harness plus a 10,313-character prompt written into all four identity slots: **+79,554 B (+0.50%)** over the vendor engine.
 
-## Do you need it?
+## Install
 
-**Yes**, if you run ZCode 4.0.0 and want it to stop discarding work it already produced.
-
-**No**, if you only want to plan work before executing it — that is [Prompter](https://github.com/Daozhu1007/Prompter), a separate project. The two are independent; either works alone.
-
-## Install (Windows)
+### Windows
 
 **1. Get ZCode v4.0.0.** The vendor download page lists only the latest build; 4.0.0 is still served from versioned paths:
 
@@ -47,17 +53,14 @@ cd ZCode-Pandora
 .\scripts\apply.ps1 -InstallDir "C:\Path\To\ZCode"
 ```
 
-The script backs up the current engine to `zcode.cjs.pre-pandora-<timestamp>`, copies `engine/zcode.cjs`, verifies the installed hash, and copies `overlay/resources/branding.json` when present. Restart ZCode afterwards.
+The script backs up the current engine to `zcode.cjs.pre-pandora-<timestamp>`, copies `engine/zcode.cjs`, verifies the installed hash, and copies `overlay/resources/branding.json` when present.
 
 Manual equivalent: copy `engine/zcode.cjs` over `<install>/resources/glm/zcode.cjs` and `overlay/resources/branding.json` over `<install>/resources/branding.json`.
 
-## Install (macOS)
+### macOS
 
 ```sh
-# check the base
 shasum -a 256 "/Applications/ZCode.app/Contents/Resources/glm/zcode.cjs"
-
-# apply
 ./scripts/apply.sh "/Applications/ZCode.app"
 
 # replacing a sealed resource invalidates the signature
@@ -68,6 +71,10 @@ xattr -dr com.apple.quarantine "/Applications/ZCode.app"
 Verified on macOS 4.0.0 (CFBundleVersion 4.0.0.10870, arm64): the bundle shipped the same vendor engine bytes as Windows, so the chain applies unchanged. `codesign --verify` passes after re-signing; `spctl` does not, because the build is not notarized.
 
 Both scripts accept an app bundle, a directory containing `resources/`, or a runtime root holding `glm/<platform>/zcode.cjs` (remote-asset layouts such as `~/.zcode/server`).
+
+## After install
+
+Restart ZCode. There is nothing to launch or configure — the overlay replaces the engine, so every session runs on it. No menu, command or setting is added, and the app's version string stays `4.0.0`.
 
 ## Verify
 
@@ -102,7 +109,27 @@ Restart ZCode. No other file is changed.
 | App will not launch (macOS) | invalidated code signature | re-sign as above |
 | Engine path not obvious | unusual install layout | `find "/Applications/ZCode.app" -name zcode.cjs` |
 
-## What this repository contains
+## Compatibility
+
+| Target | Status |
+|---|---|
+| ZCode 4.0.0, Windows x64 | verified, engine `0de95ddd…` |
+| ZCode 4.0.0, Windows arm64 | installer published, engine check applies |
+| ZCode 4.0.0, macOS arm64 | verified 2026-12-06, same vendor bytes |
+| Any other ZCode version | unsupported; `verify` reports `OTHER` |
+
+The release asset `ZCode-Pandora-2.0.0-overlay.zip` is this repository's content. Neither contains `ZCode.exe`, `app.asar`, the Node runtime, `node_modules`, or any user data.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Build chain](docs/BUILD-CHAIN.md) | 17 hash-pinned hops, reproduction commands, version map |
+| [v22 false-positive report](docs/REPORT_V22_FPFIX.md) | measurement behind the delivered-artifact fix |
+| [Reuse guide](https://github.com/Daozhu1007/Prompter/blob/main/docs/REUSE.md) | using Pandora together with Prompter |
+| [NOTICE](NOTICE.md) | license scope for the vendor engine bytes |
+
+## Repository layout
 
 ```
 engine/       vendor engine, Pandora engine, SHA256SUMS
@@ -113,8 +140,6 @@ manifests/    chain.json (every hop, hash-pinned), version manifests
 docs/         design and measurement reports, build chain
 scripts/      apply / verify helpers
 ```
-
-The release asset `ZCode-Pandora-2.0.0-overlay.zip` is the same content. Neither it nor this repository contains `ZCode.exe`, `app.asar`, the Node runtime, `node_modules`, or any user data.
 
 ## Snapshot
 
@@ -131,12 +156,6 @@ The release asset `ZCode-Pandora-2.0.0-overlay.zip` is the same content. Neither
 |---|---|---|
 | `v4.0.0-pandora.1.4.4-alpha` | `7bbcdd18…` | harness only, no prompt override |
 | `v4.0.0-pandora.2.0.0` (head) | `47aca882…` | harness + 13-universal prompt |
-
-## Build chain
-
-The chain runs 17 scripted hops from the `r8` checkpoint to the 2.0.0 engine, hash-checked at every step. The `r8` builder itself was not preserved, so the chain cannot start from vendor bytes alone.
-
-Reproduction commands, per-hop output, the v21 and 2.0.0 hops, and the full version map: [docs/BUILD-CHAIN.md](docs/BUILD-CHAIN.md).
 
 ## License
 
