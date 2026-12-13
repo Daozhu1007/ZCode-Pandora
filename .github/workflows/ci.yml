@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Archived engine bytes
+        run: |
+          echo "0de95ddd65d7712a3beeccc8ee6de53ea0ce96338eb427e52b2717ba2f3afe19  engine/zcode.cjs.official" | sha256sum -c -
+          echo "47aca882efe422e7620e32e439058201527b81e886ae9782cbfbfb491e1fbdff  engine/zcode.cjs" | sha256sum -c -
+
+      - name: Build chain syntax
+        run: python -m py_compile build/*.py
+
+      - name: Script syntax
+        run: bash -n scripts/apply.sh scripts/verify.sh
