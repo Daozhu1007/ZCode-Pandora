@@ -94,6 +94,19 @@ Expected: `0de95ddd65d7712a3beeccc8ee6de53ea0ce96338eb427e52b2717ba2f3afe19`, 15
 
 If the hash differs, stop. `apply.ps1` / `apply.sh` verify the engine shipped in this repository, not the base you are overwriting — they will replace the file on any ZCode build, and the result is unverified. `verify.*` reports `OTHER` for such a base.
 
+### Getting the 4.0.0 build
+
+The vendor download page currently lists only the latest version. The 4.0.0 installers are still served from versioned CDN paths:
+
+```
+https://cdn-zcode.z.ai/zcode/electron/releases/4.0.0/windows-x64/ZCode-4.0.0-win-x64.exe
+https://cdn-zcode.z.ai/zcode/electron/releases/4.0.0/windows-arm64/ZCode-4.0.0-win-arm64.exe
+```
+
+Checked 2026-12-14: the Windows x64 file is 238,009,216 B, SHA-256 `f1d6421e6aa13753c1a2cc595ae14f2f1e76ce8c2b1a9f38041f653187bc221b`. Extracting it yields `resources/glm/zcode.cjs` at 15,849,173 B with the expected `0de95ddd…` hash, so the chain applies unchanged.
+
+If those paths stop resolving, the chain cannot be reproduced from a fresh install; a machine that already has 4.0.0 is then the only source.
+
 ## Applying to an install
 
 Windows:
@@ -135,6 +148,24 @@ On macOS the engine sits inside a signed app bundle. Replacing a sealed resource
 ```sh
 codesign --force --deep --sign - "/Applications/ZCode.app"
 xattr -dr com.apple.quarantine "/Applications/ZCode.app"
+```
+
+## After install
+
+Restart ZCode. There is nothing to launch or configure — the overlay replaces the engine, so every session runs on it.
+
+What changes is internal: how a turn is retried after a refusal, how tool input is judged, and what counts as a delivered artifact. No menu, command or setting is added, and the app's version string stays `4.0.0`.
+
+Re-check the install at any time:
+
+```powershell
+.\scripts\verify.ps1 -InstallDir "C:\Path\To\ZCode"
+```
+
+Roll back by copying the backup over the engine and restarting:
+
+```powershell
+Copy-Item "C:\Path\To\ZCode\resources\glm\zcode.cjs.pre-pandora-<timestamp>" "C:\Path\To\ZCode\resources\glm\zcode.cjs" -Force
 ```
 
 ## Version map
