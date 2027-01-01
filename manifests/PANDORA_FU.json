@@ -1,0 +1,26 @@
+{
+  "name": "pandora-fu",
+  "branch": "pandora-fu",
+  "product": "ZCode v4.0.0 Pandora 2.0.0 + Pandora Fu (execution half)",
+  "prompt": "prompts/pandora-fu.txt",
+  "promptChars": 11101,
+  "promptParts": {
+    "13-universal": 10313,
+    "separator": 7,
+    "execution": 780,
+    "trailingNewline": 1
+  },
+  "base": {
+    "tag": "v22.4",
+    "sha256": "7bbcdd185fd67df33a57a07a2bc7653c41bd0bd52e1db1af4584100c00884276",
+    "note": "pre-prompt engine; same base as 2.0.0 (does not carry 13-universal in the slots)"
+  },
+  "engine": {
+    "path": "engine/zcode-pandora-fu.cjs",
+    "sha256": "a0482b015b3d8805e0593fff54f7b7754c97e1af9f7f6394140c21aefe11b9d6",
+    "size": 15936719
+  },
+  "slotsReplaced": ["boc", "Soc", "task_override", "subagent_task_override"],
+  "build": "BASE_ENGINE=$PWD/.stage/v22.4/zcode.cjs SKIP_INVARIANTS=1 python -I build/build_prompt_full.py pandora-fu pandora-fu",
+  "compilerHalf": "Daozhu1007/Prompter branch pandora-fu-clean: agent/SYSTEM.md"
+}

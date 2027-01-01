@@ -127,6 +127,7 @@ The release asset `ZCode-Pandora-2.0.0-overlay.zip` is this repository's content
 |---|---|
 | [Build chain](docs/BUILD-CHAIN.md) | 17 hash-pinned hops, reproduction commands, version map |
 | [v22 false-positive report](docs/REPORT_V22_FPFIX.md) | measurement behind the delivered-artifact fix |
+| [Pandora Fu](docs/PANDORA-FU.md) | execution-half prompt variant on the `pandora-fu` branch |
 | [Reuse guide](https://github.com/Daozhu1007/Prompter/blob/main/docs/REUSE.md) | using Pandora together with Prompter |
 | [NOTICE](NOTICE.md) | license scope for the vendor engine bytes |
 
@@ -157,6 +158,14 @@ scripts/      apply / verify helpers
 |---|---|---|
 | `v4.0.0-pandora.1.4.4-alpha` | `7bbcdd18…` | harness only, no prompt override |
 | `v4.0.0-pandora.2.0.0` (head) | `47aca882…` | harness + 13-universal prompt |
+
+## Pandora Fu (branch `pandora-fu`)
+
+The `pandora-fu` branch carries the execution half of 《Pandora 赋》:
+`prompts/pandora-fu.txt` (13-universal + 执行篇, 11,101 chars) and the built
+engine `engine/zcode-pandora-fu.cjs` (`a0482b01…e11b9d6`). The compiler half
+lives in the Prompter repository branch `pandora-fu-clean`. See
+[docs/PANDORA-FU.md](docs/PANDORA-FU.md).
 
 ## License
 
